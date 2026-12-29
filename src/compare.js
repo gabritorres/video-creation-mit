@@ -82,6 +82,13 @@ export function ranges(left, right) {
   return result;
 }
 
+export function visibleRanges(edits, limit = 15) {
+  return {
+    shown: edits.slice(0, limit),
+    omitted: Math.max(0, edits.length - limit),
+  };
+}
+
 export function compare(before, after, out = "review") {
   const a = readVideo(before),
     b = readVideo(after);

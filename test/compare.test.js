@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execFileSync } from "node:child_process";
-import { compare, ranges } from "../src/compare.js";
+import { compare, ranges, visibleRanges } from "../src/compare.js";
 
 function output(t) {
   const dir = mkdtempSync(join(tmpdir(), "video creation test-"));
@@ -17,6 +17,20 @@ test("groups changes at both edges without hiding a one-frame gap", () => {
     { start: 3, end: 5 },
   ]);
   assert.deepEqual(ranges("ab", "ac"), [{ start: 1, end: 2 }]);
+});
+test("terminal interval summary reports hidden ranges without truncating the report", () => {
+  const edits = Array.from({ length: 16 }, (_, index) => ({
+    start: index * 2,
+    end: index * 2 + 1,
+  }));
+  const summary = visibleRanges(edits);
+  assert.equal(summary.shown.length, 15);
+  assert.equal(summary.omitted, 1);
+  assert.deepEqual(edits, Array.from({ length: 16 }, (_, index) => ({
+    start: index * 2,
+    end: index * 2 + 1,
+  })));
+  assert.equal(visibleRanges(edits.slice(0, 15)).omitted, 0);
 });
 test("refuses different frame counts", () => {
   assert.throws(() => ranges(["a"], ["a", "b"]), /counts differ/);

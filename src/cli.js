@@ -1,4 +1,4 @@
-import { compare } from "./compare.js";
+import { compare, visibleRanges } from "./compare.js";
 const args = process.argv.slice(2);
 const usage = "Usage: node src/cli.js before.mp4 after.mp4 [--allow START:END]";
 function run() {
@@ -18,7 +18,8 @@ function run() {
       r.unchanged +
       " skipped in review.",
   );
-  for (const edit of r.ranges.slice(0, 15))
+  const { shown, omitted } = visibleRanges(r.ranges);
+  for (const edit of shown)
     console.log(
       "  [" +
         edit.start +
@@ -30,6 +31,8 @@ function run() {
         edit.endSeconds.toFixed(3) +
         "s",
     );
+  if (omitted > 0)
+    console.log("  ... " + omitted + " more intervals omitted; see " + dir + "/report.json");
   console.log(
     dir +
       (r.changed
